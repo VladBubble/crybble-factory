@@ -72,7 +72,7 @@ jobs:
             python3 scripts/publish_ig.py now > out_ig.log 2>&1; c=$?; echo "публикация: код $c"; exit $c
           else
             [ -f data/ig_queue.json ] || { echo "очереди нет"; exit 0; }
-            python3 scripts/publish_ig.py due > out_ig.log 2>&1; c=$?; echo "очередь: код $c"; exit $c
+            python3 scripts/publish_ig.py due > out_ig.log 2>&1; c=$?; echo "очередь: код $c"; grep -v -i "token" out_ig.log | tail -20; exit $c
           fi
       - name: Сохранить очередь и журнал треков
         if: always()
