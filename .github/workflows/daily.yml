@@ -22,6 +22,9 @@ on:
       only:
         description: "Только этот сценарий (id), например переделка; пусто — по очереди"
         default: ""
+      platforms:
+        description: "Только эти площадки через запятую (youtube,tiktok,instagram); пусто — все"
+        default: ""
 
 concurrency:
   group: crybble-main
@@ -121,6 +124,8 @@ jobs:
           IG_USER_ID: ${{ vars.IG_USER_ID }}
           ANIMATOR_SHOW_FAILED: ${{ steps.mode.outputs.mode == 'review-only' && '1' || '0' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.LLM_PROVIDER == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          ONLY_PLATFORMS: ${{ inputs.platforms }}
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
         run: |
           export REMOTION_CONCURRENCY="$(nproc)"
           mkdir -p out/logs
