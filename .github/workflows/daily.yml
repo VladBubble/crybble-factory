@@ -25,6 +25,9 @@ on:
       platforms:
         description: "Только эти площадки через запятую (youtube,tiktok,instagram); пусто — все"
         default: ""
+      approved:
+        description: "id роликов ниже планки, одобренных Владом к выкладке (через запятую)"
+        default: ""
 
 concurrency:
   group: crybble-main
@@ -125,6 +128,7 @@ jobs:
           ANIMATOR_SHOW_FAILED: ${{ steps.mode.outputs.mode == 'review-only' && '1' || '0' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.LLM_PROVIDER == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           ONLY_PLATFORMS: ${{ inputs.platforms }}
+          APPROVED_IDS: ${{ inputs.approved }}
           REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
         run: |
           export REMOTION_CONCURRENCY="$(nproc)"
