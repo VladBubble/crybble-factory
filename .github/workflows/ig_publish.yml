@@ -23,6 +23,7 @@ on:
         default: "40"
   schedule:
     - cron: "17 * * * *"
+    - cron: "47 * * * *"
 
 concurrency:
   group: crybble-ig
@@ -67,7 +68,7 @@ jobs:
           IN_STYLE: ${{ inputs.style }}
           IN_SECONDS: ${{ inputs.seconds }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.video_url }}" != "due" ]; then
             python3 scripts/publish_ig.py now > out_ig.log 2>&1; c=$?; echo "публикация: код $c"; exit $c
           else
             [ -f data/ig_queue.json ] || { echo "очереди нет"; exit 0; }
