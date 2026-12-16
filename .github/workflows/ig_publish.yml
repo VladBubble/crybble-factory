@@ -1,0 +1,102 @@
+name: ig_publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Публичная ссылка на mp4 без нашей музыки (голос + звуки)"
+        required: true
+      cover_url:
+        description: "Публичная ссылка на обложку JPEG 9:16"
+        required: false
+      caption:
+        description: "Подпись"
+        required: true
+      trial:
+        description: "Пробный рилс: MANUAL (выпуск вручную), SS_PERFORMANCE (сам, если зайдёт), none (обычный)"
+        default: MANUAL
+      style:
+        description: "Жанр для поиска трека, если тренды не подойдут (напр. trap funk)"
+        default: "funny trap"
+      seconds:
+        description: "Длина ролика, с (трек не короче)"
+        default: "40"
+  schedule:
+    - cron: "17 * * * *"
+
+concurrency:
+  group: crybble-ig
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ig:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Расшифровать репозиторий
+        env:
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
+        run: |
+          if [ -z "$REPO_CRYPT_KEY" ]; then echo "::error title=Нет ключа шифрования::секрет REPO_CRYPT_KEY не задан — ничего не делаю"; exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/rc" && "$RUNNER_TEMP/rc/bin/pip" install -q cryptography==51.0.1 pyzipper==0.4.0
+          echo "RC_PY=$RUNNER_TEMP/rc/bin/python" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/rc/bin/python" scripts/repo_crypt.py unlock
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Пакеты
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install -q numpy
+      - name: Публикация
+        env:
+          IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          IN_VIDEO: ${{ inputs.video_url }}
+          IN_COVER: ${{ inputs.cover_url }}
+          IN_CAPTION: ${{ inputs.caption }}
+          IN_TRIAL: ${{ inputs.trial }}
+          IN_STYLE: ${{ inputs.style }}
+          IN_SECONDS: ${{ inputs.seconds }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 scripts/publish_ig.py now > out_ig.log 2>&1; c=$?; echo "публикация: код $c"; exit $c
+          else
+            [ -f data/ig_queue.json ] || { echo "очереди нет"; exit 0; }
+            python3 scripts/publish_ig.py due > out_ig.log 2>&1; c=$?; echo "очередь: код $c"; exit $c
+          fi
+      - name: Сохранить очередь и журнал треков
+        if: always()
+        env:
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
+        run: |
+          git config user.name "crybble-bot"
+          git config user.email "crybble-bot@users.noreply.github.com"
+          git add -A -- data/ig_queue.json data/ig_music_used.json data/ig_published.json 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Облако: данные $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+      - name: В Telegram
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "scripts")
+          import notify_tg
+          from pathlib import Path
+          p = Path("data/ig_published.json")
+          d = json.loads(p.read_text(encoding="utf-8"))[-1] if p.exists() else {}
+          if notify_tg.TOKEN and notify_tg.CHAT:
+              notify_tg.text("Instagram (наше приложение Meta): " + (f"опубликовано {d.get('permalink')}\nТрек: {d.get('music', {}).get('title')} — {d.get('music', {}).get('artist')}, громкость {d.get('music', {}).get('volume')}/100, пробный: {d.get('trial')}" if d.get('permalink') else f"ошибка: {d.get('error')}"))
+          PY

@@ -1,0 +1,27 @@
+name: ig_probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Расшифровать репозиторий
+        env:
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
+        run: |
+          if [ -z "$REPO_CRYPT_KEY" ]; then echo "::error title=Нет ключа шифрования::секрет REPO_CRYPT_KEY не задан — ничего не делаю"; exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/rc" && "$RUNNER_TEMP/rc/bin/pip" install -q cryptography==51.0.1 pyzipper==0.4.0
+          echo "RC_PY=$RUNNER_TEMP/rc/bin/python" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/rc/bin/python" scripts/repo_crypt.py unlock
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && python -m pip install -q numpy yt-dlp
+      - env:
+          IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+        run: |
+          python3 scripts/publish_ig.py probe > /dev/null 2>&1 && echo "проверка ок" || { echo "проверка — ошибка"; exit 1; }
