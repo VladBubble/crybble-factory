@@ -46,4 +46,4 @@ jobs:
           REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
         run: |
           git config user.name "crybble-factory"; git config user.email "factory@users.noreply.github.com"
-          git add video/public/scenes && git commit -qm "Облако: картинка" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          git add video/public/scenes && git commit -qm "Облако: картинка" && for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
