@@ -31,6 +31,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   ig:
@@ -49,6 +50,17 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/rc" && "$RUNNER_TEMP/rc/bin/pip" install -q cryptography==51.0.1 pyzipper==0.4.0
           echo "RC_PY=$RUNNER_TEMP/rc/bin/python" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/rc/bin/python" scripts/repo_crypt.py unlock
+      - name: Сторож сборки дня (GitHub пропускает cron daily — запускаем сами)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=$(date -u +%F); H=$(date -u +%H)
+          LAST=$(python3 -c "import json;print(json.load(open('data/daily_state_crybble.json')).get('last_ok',''))" 2>/dev/null || true)
+          if [ "$H" -ge 14 ] && [ "$LAST" != "$T" ]; then
+            ACTIVE=$(gh run list -w daily.yml -L 10 --json status,createdAt -q "[.[]|select(.createdAt|startswith(\"$T\"))|select(.status!=\"completed\")]|length")
+            TODAY=$(gh run list -w daily.yml -L 20 --json createdAt -q "[.[]|select(.createdAt|startswith(\"$T\"))]|length")
+            if [ "$ACTIVE" = "0" ] && [ "$TODAY" -lt 3 ]; then gh workflow run daily.yml && echo "сторож: сборки дня $T не было — запустил daily"; else echo "сторож: daily идёт или уже было $TODAY попыток"; fi
+          else echo "сторож: сборка дня $T в порядке (last_ok=$LAST) или ещё рано"; fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
