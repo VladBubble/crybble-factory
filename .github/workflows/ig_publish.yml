@@ -56,7 +56,7 @@ jobs:
         run: |
           T=$(date -u +%F); H=$(date -u +%H)
           LAST=$(python3 -c "import json;print(json.load(open('data/daily_state_crybble.json')).get('last_ok',''))" 2>/dev/null || true)
-          if [ "$H" -ge 14 ] && [ "$LAST" != "$T" ]; then
+          if [ "$H" -ge 16 ] && [ "$LAST" != "$T" ]; then
             ACTIVE=$(gh run list -w daily.yml -L 10 --json status,createdAt -q "[.[]|select(.createdAt|startswith(\"$T\"))|select(.status!=\"completed\")]|length")
             TODAY=$(gh run list -w daily.yml -L 20 --json createdAt -q "[.[]|select(.createdAt|startswith(\"$T\"))]|length")
             if [ "$ACTIVE" = "0" ] && [ "$TODAY" -lt 3 ]; then gh workflow run daily.yml && echo "сторож: сборки дня $T не было — запустил daily"; else echo "сторож: daily идёт или уже было $TODAY попыток"; fi

@@ -2,7 +2,7 @@ name: weekly
 
 on:
   schedule:
-    - cron: "7 14 * * 2"
+    - cron: "37 15 * * 2"
     - cron: "31 1,7,13,19 * * *"
     - cron: "53 4,10,16,22 * * *"   # запасная проверка: GitHub иногда пропускает расписание
   workflow_dispatch:

@@ -2,13 +2,13 @@ name: daily
 
 on:
   schedule:
-    - cron: "47 13 * * *"
-    - cron: "23 14 * * *"
-    - cron: "59 14 * * *"
-    - cron: "31 15 * * *"
-    - cron: "7 16 * * *"
-    - cron: "43 16 * * *"
-    - cron: "23 17 * * *"
+    - cron: "47 15 * * *"
+    - cron: "23 16 * * *"
+    - cron: "59 16 * * *"
+    - cron: "31 17 * * *"
+    - cron: "7 18 * * *"
+    - cron: "43 18 * * *"
+    - cron: "23 19 * * *"
   workflow_dispatch:
     inputs:
       mode:
