@@ -92,7 +92,7 @@ jobs:
           npx remotion browser ensure
 
       - name: Claude Code CLI
-        if: vars.LLM_PROVIDER == 'claude'
+        if: vars.LLM_PROVIDER != 'kie'
         run: |
           npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           claude --version
@@ -122,11 +122,11 @@ jobs:
           KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
           ARA_API_KEY: ${{ steps.mode.outputs.mode == 'publish' && secrets.ARA_API_KEY || '' }}
           DAILY_MODE: ${{ steps.mode.outputs.mode }}
-          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'kie' }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'claude' }}
           IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
           ANIMATOR_SHOW_FAILED: ${{ steps.mode.outputs.mode == 'review-only' && '1' || '0' }}
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.LLM_PROVIDER == 'claude' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.LLM_PROVIDER != 'kie' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           ONLY_PLATFORMS: ${{ inputs.platforms }}
           APPROVED_IDS: ${{ inputs.approved }}
           REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
