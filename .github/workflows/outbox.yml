@@ -1,0 +1,50 @@
+name: outbox
+
+# Одобренные ролики из data/outbox.json (лежат в хранилище ARA) — облако выкладывает само (scripts/outbox.py)
+on:
+  schedule:
+    - cron: "7 * * * *"
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: crybble-outbox
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  outbox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - name: Расшифровать репозиторий
+        env:
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
+        run: |
+          if [ -z "$REPO_CRYPT_KEY" ]; then echo "::error title=Нет ключа шифрования::секрет REPO_CRYPT_KEY не задан"; exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/rc" && "$RUNNER_TEMP/rc/bin/pip" install -q cryptography==51.0.1 pyzipper==0.4.0
+          "$RUNNER_TEMP/rc/bin/python" scripts/repo_crypt.py unlock
+      - name: Выкладка готовых
+        env:
+          DAILY_MODE: ${{ vars.DAILY_MODE }}
+          ARA_API_KEY: ${{ vars.DAILY_MODE == 'publish' && secrets.ARA_API_KEY || '' }}
+        run: |
+          [ -f data/outbox.json ] || { echo "очереди нет"; exit 0; }
+          python3 -c "import json,sys;d=json.load(open('data/outbox.json'));sys.exit(0 if any(p not in (i.get('platforms') or {}) for i in d for p in i.get('slots',{})) else 3)" || { echo "нечего выкладывать"; exit 0; }
+          python3 scripts/outbox.py --really-publish
+      - name: Сохранить очередь
+        if: always()
+        env:
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
+        run: |
+          git config user.name "crybble-bot"
+          git config user.email "crybble-bot@users.noreply.github.com"
+          for f in data/outbox.json logs/publish.log; do [ -e "$f" ] && git add -A -- "$f"; done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Облако: outbox $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
