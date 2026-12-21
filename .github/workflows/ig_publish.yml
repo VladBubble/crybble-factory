@@ -50,6 +50,15 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/rc" && "$RUNNER_TEMP/rc/bin/pip" install -q cryptography==51.0.1 pyzipper==0.4.0
           echo "RC_PY=$RUNNER_TEMP/rc/bin/python" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/rc/bin/python" scripts/repo_crypt.py unlock
+      - name: Сторож очереди готовых (outbox)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f data/outbox.json ] || exit 0
+          if python3 -c "import json,sys;d=json.load(open(\"data/outbox.json\"));sys.exit(0 if any(p not in (i.get(\"platforms\") or {}) for i in d for p in i.get(\"slots\",{})) else 3)"; then
+            A=$(gh run list -w outbox.yml -L 5 --json status -q "[.[]|select(.status!=\"completed\")]|length")
+            if [ "$A" = "0" ]; then gh workflow run outbox.yml && echo "сторож: запустил outbox"; else echo "outbox уже идёт"; fi
+          else echo "outbox: пусто"; fi
       - name: Сторож сборки дня (GitHub пропускает cron daily — запускаем сами)
         env:
           GH_TOKEN: ${{ github.token }}
