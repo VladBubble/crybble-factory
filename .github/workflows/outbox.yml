@@ -2,6 +2,9 @@ name: outbox
 
 # Одобренные ролики из data/outbox.json (лежат в хранилище ARA) — облако выкладывает само (scripts/outbox.py)
 on:
+  push:
+    branches: [main]
+    paths: ["data/outbox.json"]   # новый ролик в очереди — выкладка сразу, не ждём расписания
   schedule:
     - cron: "7 * * * *"
     - cron: "37 * * * *"
