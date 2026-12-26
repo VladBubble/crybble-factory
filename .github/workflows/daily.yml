@@ -125,6 +125,9 @@ jobs:
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'claude' }}
           IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          FB_PUBLISH: ${{ vars.FB_PUBLISH || '0' }}
           ANIMATOR_SHOW_FAILED: ${{ steps.mode.outputs.mode == 'review-only' && '1' || '0' }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ vars.LLM_PROVIDER != 'kie' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           ONLY_PLATFORMS: ${{ inputs.platforms }}
