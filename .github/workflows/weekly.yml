@@ -101,6 +101,8 @@ jobs:
         run: |
           mkdir -p out/logs; set +e; python3 scripts/performance_crybble.py > out/logs/performance.log 2>&1; code=$?
           echo "performance: код $code"; exit $code
+      - name: Пакеты картинок (лист предметов и вырезка — scripts/sheet.py)
+        run: python3 -m pip install -q --user --break-system-packages numpy pillow || python3 -m pip install -q --user numpy pillow
       - name: Сценарии недели
         id: weekly
         env:
