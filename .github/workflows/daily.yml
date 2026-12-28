@@ -14,7 +14,7 @@ on:
       mode:
         description: "review-only — сделать и показать, ничего не публиковать; publish — выложить прошедшие проверки"
         type: choice
-        options: [review-only, publish]
+        options: [review-only, publish, auto]  # auto — как в переменной DAILY_MODE (так запускает будильник на сервере 204)
         default: review-only
       count:
         description: "Сколько роликов"
@@ -63,7 +63,7 @@ jobs:
       - name: Режим
         id: mode
         run: |
-          M="${{ inputs.mode }}"; [ -z "$M" ] && M="${{ vars.DAILY_MODE }}"; [ -z "$M" ] && M="review-only"
+          M="${{ inputs.mode }}"; [ "$M" = auto ] && M=""; [ -z "$M" ] && M="${{ vars.DAILY_MODE }}"; [ -z "$M" ] && M="review-only"
           echo "mode=$M" >> "$GITHUB_OUTPUT"; echo "Режим: $M"
 
       - name: Системные пакеты (ffmpeg, эмодзи-шрифт, библиотеки браузера)
