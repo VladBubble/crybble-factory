@@ -148,7 +148,7 @@ jobs:
           ARTIFACT_PASSWORD: ${{ secrets.ARTIFACT_PASSWORD }}
         run: |
           "$RC_PY" scripts/repo_crypt.py pack out/art/crybble.zip 'review/*.mp4' 'review/*.json' 'review/*_cover.jpg' 'review/*_beats.png' \
-            out/daily_report.json 'out/logs/*.log' 'out/*/qa/*.jpg' 'out/*/qa/audit.json' 'out/*/anim/*.json' 'out/*/anim/*.tsx' 'out/*/anim/round*/*' > /dev/null
+            out/daily_report.json 'out/logs/*.log' 'out/*/qa/*.jpg' 'out/*/qa/audit.json' 'out/*/anim/*.json' 'out/*/anim/*.tsx' 'out/*/anim/*.txt' 'video/public/scenes/*/wip/*' 'out/*/anim/round*/*' > /dev/null
 
       - name: Архив — артефакт на 3 дня
         if: always()
