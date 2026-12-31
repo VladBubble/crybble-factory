@@ -23,5 +23,7 @@ jobs:
           IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
           KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           python3 scripts/publish_ig.py probe > /dev/null 2>&1 && echo "проверка ок" || { echo "проверка — ошибка"; exit 1; }

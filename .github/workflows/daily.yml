@@ -121,6 +121,8 @@ jobs:
         timeout-minutes: 180
         env:
           KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           ARA_API_KEY: ${{ steps.mode.outputs.mode == 'publish' && secrets.ARA_API_KEY || '' }}
           DAILY_MODE: ${{ steps.mode.outputs.mode }}
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'claude' }}

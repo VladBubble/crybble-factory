@@ -82,6 +82,8 @@ jobs:
           IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
           KIE_API_KEY: ${{ secrets.KIE_API_KEY }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           IN_VIDEO: ${{ inputs.video_url }}
           IN_COVER: ${{ inputs.cover_url }}
           IN_CAPTION: ${{ inputs.caption }}
